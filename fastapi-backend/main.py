@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sentence_transformers import SentenceTransformer, util
@@ -157,59 +157,108 @@ async def signin(data: dict):
     return response.json()
 
 
+# ==================================================
+# ADMIN PRODUCTS
+# ==================================================
+
 @app.get("/productservice/products")
-async def get_all_products():
+async def get_all_products(request: Request):
+
+    token = request.headers.get("Authorization")
+
+    if not token:
+        return {"error": "Authorization header missing"}
 
     async with httpx.AsyncClient() as client:
         response = await client.get(
-            SPRING_URL + "admin/products"
-        )
+    SPRING_URL + "products"
+)
 
     return response.json()
 
 
 @app.post("/productservice/products")
-async def add_product(data: dict):
+async def add_product(
+    data: dict,
+    request: Request
+):
+
+    token = request.headers.get("Authorization")
+
+    if not token:
+        return {"error": "Authorization header missing"}
 
     async with httpx.AsyncClient() as client:
         response = await client.post(
             SPRING_URL + "admin/products",
-            json=data
+            json=data,
+            headers={
+                "Authorization": token
+            }
         )
 
     return response.json()
 
 
 @app.put("/productservice/products/{product_id}")
-async def update_product(product_id: int, data: dict):
+async def update_product(
+    product_id: int,
+    data: dict,
+    request: Request
+):
+
+    token = request.headers.get("Authorization")
 
     async with httpx.AsyncClient() as client:
         response = await client.put(
             SPRING_URL + f"admin/products/{product_id}",
-            json=data
+            json=data,
+            headers={"Authorization": token}
         )
 
     return response.json()
 
 
 @app.delete("/productservice/products/{product_id}")
-async def delete_product(product_id: int):
+async def delete_product(product_id: int, request: Request):
+
+    print("DELETE REQUEST:", product_id)
+
+    token = request.headers.get("Authorization")
 
     async with httpx.AsyncClient() as client:
         response = await client.delete(
-            SPRING_URL + f"admin/products/{product_id}"
+            SPRING_URL + f"admin/products/{product_id}",
+            headers={"Authorization": token}
+        )
+
+    print("SPRING STATUS:", response.status_code)
+
+    return {
+        "status": response.status_code,
+        "message": "deleted"
+    }
+
+
+# ==================================================
+# ADMIN USERS
+# ==================================================
+
+@app.get("/productservice/users")
+async def get_users(request: Request):
+
+    token = request.headers.get("Authorization")
+
+    async with httpx.AsyncClient() as client:
+        response = await client.get(
+            SPRING_URL + "admin/users",
+            headers={"Authorization": token}
         )
 
     return response.json()
 
 
-@app.get("/productservice/users")
-async def get_users():
 
-    async with httpx.AsyncClient() as client:
-        response = await client.get(
-            SPRING_URL + "admin/users"
-        )
 
     return response.json() # ==================================================
 # Run FastAPI with python main.py

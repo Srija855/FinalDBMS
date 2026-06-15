@@ -39,6 +39,11 @@ public class UsersController {
     @PostMapping("admin/products")
     public Object addProduct(@RequestBody Item item) {
         return usersService.addProduct(item);
+        
+    }
+    @GetMapping("products")
+    public Object getProducts() {
+        return usersService.getAllProducts();
     }
 
     @DeleteMapping("admin/products/{id}")

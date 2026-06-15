@@ -19,17 +19,20 @@ public class SecurityConfig {
             HttpSecurity http
     ) throws Exception {
 
-        http
-                .csrf(csrf -> csrf.disable())
+    	http
+        .cors(cors -> {})
+        .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers(
-                                "/user/signin",
-                                "/user/signup",
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**"
-                        ).permitAll()
+                		.requestMatchers(
+                			    "/user/signin",
+                			    "/user/signup",
+                			    "/products",
+                			    "/wishlist/**",
+                			    "/swagger-ui/**",
+                			    "/v3/api-docs/**"
+                			).permitAll()
 
                         .requestMatchers("/admin/**")
                         .hasRole("ADMIN")
